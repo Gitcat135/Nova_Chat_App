@@ -93,13 +93,16 @@
         
         
         <!-- end of navbar -->
-        <div class="container mt-3">
+        <div
+            class="container position-fixed start-50 translate-middle-x"
+            style="top: 72px; z-index: 1050;"
+        >
             <div class="row text-center text-dark">
                 <div class="col-md-12">
                     {% with messages = get_flashed_messages(with_categories=true) %}
                         {% if messages %}
                             {% for category, message in messages %}
-                                <div class="alert alert-{{ category if category != 'message' else 'warning' }} alert-dismissible fade show py-2 mb-2" role="alert">
+                                <div class="alert alert-{{ category if category != 'message' else 'warning' }} alert-dismissible fade show shadow py-2 mb-2" role="alert">
                                     <small>{{ message }}</small>
                                     <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="Close"></button>
                                 </div>
@@ -108,7 +111,7 @@
                     {% endwith %}
                 </div>
             </div>
-        </div>       
+        </div>  
         {% block content %}
         <div class="container">
 

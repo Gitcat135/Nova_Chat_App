@@ -83,7 +83,7 @@ def feed():
         post = Post(body=form.body.data, author=current_user)
         db.session.add(post)
         db.session.commit()
-        flash('Your post is now live!', 'success')
+        flash("Your post is now live!", "success")
         return redirect(url_for('feed'))
         
     page = request.args.get('page', 1, type=int)
