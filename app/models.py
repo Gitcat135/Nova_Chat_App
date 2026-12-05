@@ -6,6 +6,7 @@ from app import login, db, app
 from hashlib import md5
 import jwt
 from time import time, timezone
+from flask import url_for
 
 @login.user_loader
 def load_user(id):
@@ -23,6 +24,7 @@ class User(db.Model, UserMixin):
     password_hash = db.Column(db.String(128))
     posts = db.relationship('Post', backref='author', lazy='dynamic')
     member_since = db.Column(db.DateTime, default=datetime.utcnow)
+    profile_pic = db.Column(db.String(64))
 
 
     def get_reset_password_token(self, expires_in=600):
@@ -54,9 +56,13 @@ class User(db.Model, UserMixin):
     def check_password(self, password):
         return check_password_hash(self.password_hash, password)
 
-    def avatar(self, size):
+    def avatar(self, size=128):
+    # 1. An uploaded photo wins
+        if self.profile_pic:
+            return url_for('static', filename='img/profile_pics/' + self.profile_pic)
+    # 2. Otherwise fall back to Gravatar
         digest = md5(self.email.lower().encode('utf-8')).hexdigest()
-        return f'https://www.gravatar.com/avatar/{digest}?d=identicon&s={size}'
+        return 'https://www.gravatar.com/avatar/{}?d=identicon&s={}'.format(digest, size)
     
 class Post(db.Model):
     id = db.Column(db.Integer, primary_key=True)

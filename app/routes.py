@@ -1,6 +1,9 @@
 from flask import render_template, flash, redirect, url_for, request, abort
 from flask_login import login_user, logout_user, current_user, login_required
 from datetime import datetime
+import os
+import secrets
+from PIL import Image
 
 from app import app, db
 from app.models import User, Post
@@ -118,26 +121,29 @@ def profile(username):
 @app.route('/edit_profile', methods=['GET', 'POST'])
 @login_required
 def edit_profile():
-    form = EditProfileForm(current_user.username)  
+    form = EditProfileForm(current_user.username)
     if form.validate_on_submit():
+        if form.photo.data:
+            old_picture = current_user.profile_pic
+            current_user.profile_pic = save_profile_picture(form.photo.data)
+            delete_profile_picture(old_picture)
         current_user.username = form.username.data
         current_user.first_name = form.first_name.data
         current_user.last_name = form.last_name.data
         current_user.bio = form.bio.data
-        current_user.location = form.location.data
         current_user.website = form.website.data
+        current_user.location = form.location.data
         db.session.commit()
         flash('Your changes have been saved.', 'success')
-        return redirect(url_for('edit_profile'))
+        return redirect(url_for('user', username=current_user.username))
     elif request.method == 'GET':
         form.username.data = current_user.username
         form.first_name.data = current_user.first_name
         form.last_name.data = current_user.last_name
         form.bio.data = current_user.bio
-        form.location.data = current_user.location
         form.website.data = current_user.website
-        
-    return render_template('edit_profile.html', title=f'Edit Profile for {current_user.username}', form=form)
+        form.location.data = current_user.location
+    return render_template('edit_profile.html', title='Edit Profile', form=form)
 
 @app.route('/request_reset_password', methods=['GET', 'POST'])
 def request_reset_password():
@@ -190,3 +196,42 @@ def delete_post(post_id):
 def posts():
     page = request.args.get('page', 1, type=int)
     return render_template('posts.html', page=page)
+
+
+def save_profile_picture(form_picture):
+    '''Resize an uploaded photo, save it with a random name and return that name.'''
+    _, ext = os.path.splitext(form_picture.filename)
+    filename = secrets.token_hex(8) + ext.lower()
+    path = os.path.join(app.config['PROFILE_PICS_FOLDER'], filename)
+
+    image = Image.open(form_picture)
+    image.thumbnail(app.config['PROFILE_PIC_SIZE'])
+
+    os.makedirs(app.config['PROFILE_PICS_FOLDER'], exist_ok=True)
+    image.save(path)
+    return filename
+
+
+def delete_profile_picture(filename):
+    '''Remove an old uploaded photo from disk, if there is one.'''
+    if filename:
+        path = os.path.join(app.config['PROFILE_PICS_FOLDER'], filename)
+        if os.path.exists(path):
+            os.remove(path)
+
+
+@app.route('/user/<username>')
+@login_required
+def user(username):
+    user = User.query.filter_by(username=username).first_or_404()
+    return render_template('profile.html', title='Profile', user=user)
+
+
+@app.route('/remove_photo', methods=['POST'])
+@login_required
+def remove_photo():
+    delete_profile_picture(current_user.profile_pic)
+    current_user.profile_pic = None
+    db.session.commit()
+    flash('Your photo was removed. Your Gravatar is shown instead.', 'info')
+    return redirect(url_for('edit_profile'))

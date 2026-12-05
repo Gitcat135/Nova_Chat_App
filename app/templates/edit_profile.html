@@ -2,42 +2,32 @@
 {% block content %}
 
 <section class="hero-edit-profile">
-    <div class="hero-edit-profile-items">
-        <a class="btn-back" href="{{ url_for('profile', username=current_user.username) }}"> <img class="btn-back-icon" src="{{ url_for('static', filename='images/grey-arrow-left-icon.png') }}" alt="">Back</a>
-
-        <p style=" margin-top: -26px; margin-left: 80px; color: rgb(26, 26, 46); font-size: 24px; font-family: sans-serif; font-weight: 500;">  Edit Profile</p>
-    </div>
+    
 </section>
 
 <section class="main-edit-profile">
-    <div class="edit-profile-card">  
-        <div class="mb-3 text-center">
-            <!-- Current Profile Photo Preview -->
-            <img id="photoPreview" src="https://via.placeholder.com/120" alt="Profile Photo" class="rounded-circle mb-3" width="120" height="120" style="object-fit: cover;">
-
-            <div>
-                <!-- Hidden actual file input (accepts only image files) -->
-                <input type="file" id="photoInput" name="profile_photo" accept="image/*" class="d-none">
-
-                <!-- Custom button that the user clicks -->
-                <button type="button" class="btn btn-outline-primary btn-sm" id="changePhotoBtn">
-                    Change Photo
-                </button>
-            </div>
-        </div>
-    </div>
+      
+        
+    
 
         <!-- NOTE: Added enctype="multipart/form-data" here -->
+    <div class="edit-profile-card">
         <div class="form-body">
-            <form action="" method="post" enctype="multipart/form-data" novalidate>
+            <form method="post" enctype="multipart/form-data" novalidate>
                 {{ form.hidden_tag() }}
 
+                <img style="margin-bottom: 30px;" id="photo-preview" src="{{ current_user.avatar(128) }}" class="rounded-circle avatar-lg">
 
+                {{ form.photo(class_='d-none', accept='image/*') }}
+                <button style="margin-bottom: 30px; margin-left: 20px;" type="button" id="change-photo-btn" class="btn btn-outline-primary">Change photo</button>
+                {% for error in form.photo.errors %}
+                    <div class="text-danger small">{{ error }}</div>
+                {% endfor %}
 
                 <div class="name-fields-edit-profile">
                     <div class="field-ep-1">
                         {{ form.first_name.label(class="form-label-edit-profile") }}
-                        {{ form.first_name(size=25, class="form-control-edit-profile") }}
+                        {{ form.first_name(size=20, class="form-control-edit-profile") }}
                         {% for error in form.first_name.errors %}
                             <span style="color: red;">[{{ error }}]</span>
                         {% endfor %}
@@ -45,7 +35,7 @@
 
                     <div class="field-ep-2">
                         {{ form.last_name.label(class="form-label-edit-profile") }}
-                        {{ form.last_name(size=25, class="form-control-edit-profile") }}
+                        {{ form.last_name(size=20, class="form-control-edit-profile") }}
                         {% for error in form.last_name.errors %}
                             <span style="color: red;">[{{ error }}]</span>
                         {% endfor %}
@@ -82,6 +72,7 @@
             </form>
         </div>
     </div>
+    
 </section>
 
 <!-- Start of footer section -->

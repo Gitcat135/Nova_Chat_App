@@ -21,3 +21,12 @@ class Config(object):
     # Pagination configuration
     # Provide a default value (e.g., 10) if POSTS_PER_PAGE is not set in your environment
     POSTS_PER_PAGE = int(os.environ.get('POSTS_PER_PAGE', 10))
+
+    # Flask rejects any request bigger than this (2 MB) with a 413 error
+    MAX_CONTENT_LENGTH = 2 * 1024 * 1024
+    # Where uploaded photos are saved on disk
+    PROFILE_PICS_FOLDER = os.path.join(basedir, 'app', 'static', 'img', 'profile_pics')
+    # File types we accept
+    ALLOWED_IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif']
+    # Photos are shrunk to fit inside this box (width, height) in pixels
+    PROFILE_PIC_SIZE = (200, 200)

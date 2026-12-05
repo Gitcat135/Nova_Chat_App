@@ -8,7 +8,7 @@
         </div>
         <div class="profile-card-content">
             <div class="d-flex mb-0">
-                <img src="{{ user.avatar(80) }}" alt="Avatar" class="rounded-circle profile-avatar">
+                <img src="{{ user.avatar(70) }}" alt="{{ user.username }}'s photo" class="rounded-circle avatar-lg">
                 <p style=" margin-left: 20px;  margin-bottom: 20px; font-family: sans-serif; font-size: 24px; font-weight: 700; color: rgb(33, 37, 41);">{{ user.first_name }} {{ user.last_name }}</p>
                 {% if user == current_user %}
                     <a href="{{ url_for('edit_profile') }}" class="btn-edit-profile rounded-pill"> <img class="img-edit-profile-btn" src="{{ url_for('static', filename='images/grey-pencil-icon.png') }}" alt=""> Edit Profile</a>  

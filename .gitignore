@@ -218,3 +218,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+app/static/img/profile_pics/*
+!app/static/img/profile_pics/.gitkeep

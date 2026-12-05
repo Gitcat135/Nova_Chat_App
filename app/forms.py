@@ -1,7 +1,9 @@
 from flask_wtf import FlaskForm
 from wtforms import StringField, PasswordField, BooleanField, SubmitField, TextAreaField
-from wtforms.validators import DataRequired, length, Email, EqualTo, ValidationError
+from wtforms.validators import DataRequired, length, Email, EqualTo, ValidationError, Optional, URL
 from app.models import User
+from flask_wtf.file import FileField, FileAllowed
+from app import app
 
 
 class SignInForm(FlaskForm):
@@ -43,15 +45,19 @@ class ResetPasswordRequestForm(FlaskForm):
     email = StringField('Email', render_kw={"placeholder": "you@example.com"}, validators=[DataRequired(), Email()])
     submit = SubmitField('Reset Password')
 
+
 class EditProfileForm(FlaskForm):
-    """Edit Profile form"""
-    first_name = StringField('First Name')
-    last_name = StringField('Last Name')
-    username = StringField('username')
-    bio = TextAreaField('Bio', render_kw={"placeholder": "Tell the world a little about yourself..."})
-    location = StringField('location', render_kw={"placeholder": "Nairobi, Kenya"})
-    website = StringField('website', render_kw={"placeholder": "https://yourwebsite.com"})
-    submit = SubmitField('Save Changes')
+    username = StringField('Username', validators=[DataRequired(), length(min=3, max=64)])
+    first_name = StringField('First name', validators=[Optional(), length(max=64)])
+    last_name = StringField('Last name', validators=[Optional(), length(max=64)])
+    bio = TextAreaField('Bio', validators=[Optional(), length(max=300)])
+    website = StringField('Website', validators=[Optional(), URL(), length(max=200)])
+    location = StringField('Location', validators=[Optional(), length(max=100)])
+    photo = FileField('Profile photo', validators=[
+        FileAllowed(app.config['ALLOWED_IMAGE_EXTENSIONS'],
+                    'Images only (jpg, jpeg, png, gif).')])
+    submit = SubmitField('Save changes')
+
 
     def __init__(self, original_username, *args, **kwargs) -> None:
         super(EditProfileForm, self).__init__(*args, **kwargs)
